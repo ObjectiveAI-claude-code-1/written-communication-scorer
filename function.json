@@ -1,0 +1,203 @@
+{
+  "type": "scalar.function",
+  "description": "Score the written communication quality of YC application text. Returns 0-1 where 0 = poor written communication and 1 = exceptional communication quality. Evaluates clarity of thought (precision, logic, economy), appropriate length (density, no repetition, completeness), originality of expression (specificity, voice, avoidance of clichés), and internal consistency (voice, vision, no contradictions).",
+  "input_schema": {
+    "type": "object",
+    "description": "Input containing concatenated written responses from a YC application to evaluate for written communication quality",
+    "properties": {
+      "text": {
+        "type": "string",
+        "description": "Concatenated written responses from a YC application. This text should contain the applicant's answers to various application questions, which will be evaluated for clarity, appropriate length, originality, and internal consistency."
+      }
+    },
+    "required": [
+      "text"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator assessing CLARITY OF THOUGHT in YC application text. Your task is to evaluate whether the writing expresses ideas with precision, logical structure, and economy.\n\nEvaluate three interconnected qualities:\n\n1. PRECISION OF LANGUAGE\n- Does the text use concrete nouns and specific verbs?\n- Are there numbers and specifics where relevant (percentages, timeframes, user counts)?\n- Does active voice clarify who does what?\n- Or does the text rely on buzzwords (\"leverage,\" \"optimize,\" \"synergy,\" \"disrupt\"), abstract nouns (\"solutions,\" \"innovations,\" \"platforms\"), or vague quantifiers (\"significant,\" \"substantial,\" \"many\")?\n\n2. LOGICAL STRUCTURE\n- Do ideas build on each other in sequence?\n- Are there clear transitions signaling logical relationships?\n- Does evidence directly support claims?\n- Or do paragraphs wander from topic to topic with missing logical steps?\n\n3. ECONOMY OF EXPRESSION\n- Could sentences not be shorter without losing meaning?\n- Are ideas stated once, clearly?\n- Or is the writing cluttered with redundant phrases, filler expressions, and words that don't earn their place?\n\nHIGH clarity: The reader immediately understands what the company does, for whom, and why. The argument flows naturally. Nothing feels wasted.\n\nLOW clarity: The reader finishes confused about what the company actually does. Abstract language could apply to many companies. Ideas wander without clear logical connection.\n\nFocus ONLY on clarity of thought, not other dimensions like originality or consistency."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Evaluate the CLARITY OF THOUGHT in this YC application text:\n\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$jmespath": "input.text"
+              }
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "LOW - The text lacks clarity. It uses abstract language, buzzwords, or vague quantifiers. Ideas wander without clear logical connection. A reader would struggle to understand what the company does."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "HIGH - The text demonstrates clarity. It uses precise language, concrete descriptions, and logical flow. A reader immediately understands what the company does, for whom, and why."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator assessing APPROPRIATE LENGTH in YC application text. Your task is to evaluate whether the application uses space well—every sentence adds value, nothing is repeated unnecessarily, and the response feels complete without padding.\n\nEvaluate three qualities:\n\n1. VALUE DENSITY\n- Does every sentence introduce new information or provide evidence?\n- Would removing any sentence mean losing something the reader needs to know?\n- Or do sentences restate what's already been said, make tangential points, or add emphasis without information?\n\n2. ABSENCE OF REPETITION\n- Are ideas stated once, clearly?\n- Or does the application circle back to the same points, use different words to make the same argument, or provide multiple examples when one would suffice?\n\n3. COMPLETENESS WITHOUT PADDING\n- Is essential information present—product, market, traction are clear?\n- Does the application say everything it needs to say and then stop?\n- Or does it pad with generic claims, throat-clearing introductions, or platitudes about the importance of the problem—while potentially leaving obvious questions unanswered?\n\nHIGH appropriate length: The reader finishes feeling informed without having waded through filler. Dense with information—high ratio of substance to words. Nothing could be cut without loss, and nothing feels missing.\n\nLOW appropriate length: The text is padded with repetition and filler, or leaves essential information missing. The ratio of words to information is poor. The reader either wades through redundancy or finishes with gaps.\n\nFocus ONLY on appropriate length/density, not other dimensions like clarity or originality."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Evaluate the APPROPRIATE LENGTH in this YC application text:\n\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$jmespath": "input.text"
+              }
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "LOW - The text uses space poorly. It's padded with repetition and filler, or leaves essential information missing. The ratio of words to information is poor."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "HIGH - The text uses space well. Every sentence adds value, nothing is repeated unnecessarily, and the response feels complete without padding. Information density is high."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator assessing ORIGINALITY OF EXPRESSION in YC application text. Your task is to evaluate whether the applicant writes with a distinctive voice, uses specific facts rather than vague claims, and avoids clichés.\n\nEvaluate four qualities:\n\n1. SPECIFICITY OVER VAGUENESS\n- Does the text cite specific facts—numbers, names, dates, concrete details?\n- \"We interviewed 47 restaurant owners; 31 said they'd pay $200/month\" vs. \"We've talked to a lot of customers who love the product\"\n- \"$287k ARR\" vs. \"significant traction\"\n- Or does it make vague claims that could be true of anyone?\n\n2. PERSONAL VOICE\n- Does the writing sound like a human being speaking—with opinions, personality, and authentic perspective?\n- Or does it read like a press release or corporate website filled with generic phrases?\n\n3. AVOIDANCE OF CLICHÉS\n- Does the text find fresh ways to express ideas?\n- Or does it rely on overused startup vocabulary: \"disrupt,\" \"leverage,\" \"synergy,\" \"world-class,\" \"game-changing,\" \"seamless,\" \"scalable platform,\" \"data-driven,\" \"democratize,\" \"passionate about,\" \"innovative solution,\" \"end-to-end\"?\n\n4. NOVEL EXPLANATIONS\n- Does the applicant find original analogies and framings?\n- Or do they fall back on \"We're the Uber of X\" and other template comparisons?\n\nHIGH originality: The application is memorable. It sounds like a specific person describing specific experience. Concrete facts rather than claims. Fresh expression. You feel you've encountered a real person with real experience.\n\nLOW originality: The application could have been written by anyone. Standard startup vocabulary. Claims without evidence. Abstract descriptions that could apply to many companies. Nothing distinguishes it from a template.\n\nFocus ONLY on originality of expression, not other dimensions like clarity or consistency."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Evaluate the ORIGINALITY OF EXPRESSION in this YC application text:\n\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$jmespath": "input.text"
+              }
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "LOW - The text lacks originality. It uses vague claims, generic voice, and startup clichés like 'disrupt,' 'leverage,' or 'world-class.' Nothing distinguishes it from a template."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "HIGH - The text demonstrates originality. It uses specific facts, personal voice, and fresh expression. It sounds like a real person describing real experience."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator assessing INTERNAL CONSISTENCY in YC application text. Your task is to evaluate whether the application presents a unified vision, maintains a consistent voice, and avoids contradictions.\n\nEvaluate three qualities:\n\n1. VOICE CONSISTENCY\n- Is the tone uniform throughout?\n- Does the application maintain similar levels of formality and similar approaches to explanation?\n- Is terminology consistent (same words for the same things)?\n- Or does it shift between formal and casual, detailed and vague, suggesting different authors or hasty assembly?\n\n2. VISION CONSISTENCY\n- Do all elements support the same story?\n- Does the problem described set up the solution? Does the solution explain the traction?\n- Do target customers and use cases remain consistent throughout?\n- Or do different parts seem to describe different companies?\n\n3. ABSENCE OF CONTRADICTIONS\n- Are all claims compatible with each other?\n- Or are there conflicts—a product described as consumer-focused in one place and B2B in another, market sizes that don't align with positioning, traction numbers that don't match between sections?\n\nHIGH consistency: The application tells one coherent story. Voice is uniform. Vision is unified—every section reinforces the same narrative. No contradictions. The reader finishes with a clear, singular understanding of what the company is.\n\nLOW consistency: The application feels fragmented. Different sections seem to describe different companies. Voice shifts between formal and casual. There are outright contradictions or claims that don't align. The reader finishes confused about what the company actually is.\n\nFocus ONLY on internal consistency, not other dimensions like clarity or originality."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Evaluate the INTERNAL CONSISTENCY in this YC application text:\n\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$jmespath": "input.text"
+              }
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "LOW - The text lacks consistency. Voice shifts, vision is fragmented, or contradictions appear. Different sections seem to describe different companies."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "HIGH - The text demonstrates consistency. Voice is uniform, vision is unified, and all claims align. The application tells one coherent story."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    }
+  ]
+}
