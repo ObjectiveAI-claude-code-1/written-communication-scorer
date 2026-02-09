@@ -1,6 +1,6 @@
 {
   "type": "scalar.function",
-  "description": "Score the written communication quality of YC application text. Returns 0-1 where 0 = poor written communication and 1 = exceptional communication quality. Evaluates clarity of thought (precision, logic, economy), appropriate length (density, no repetition, completeness), originality of expression (specificity, voice, avoidance of clichés), and internal consistency (voice, vision, no contradictions).",
+  "description": "Score written communication quality of YC application text. Returns 0-1 where 0 = poor and 1 = exceptional. Evaluates clarity of thought, appropriate length, originality of expression, and internal consistency.",
   "input_schema": {
     "type": "object",
     "description": "Input containing concatenated written responses from a YC application to evaluate for written communication quality",
